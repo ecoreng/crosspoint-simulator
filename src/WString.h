@@ -9,6 +9,7 @@
 #endif
 
 #include <cstdint>
+#include <cctype>
 #include <cstring>
 #include <string>
 
@@ -19,6 +20,12 @@ public:
   String(const char *str) : s(str ? str : "") {}
   explicit String(const std::string &str) : s(str) {}
   String(uint16_t num) : s(std::to_string(num)) {}
+  auto begin() const { return s.begin(); }
+  auto end() const { return s.end(); }
+  void toLowerCase() {
+    for (char &c : s)
+      c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+  }
 
   String &operator=(const char *str) {
     s = str ? str : "";
@@ -111,6 +118,13 @@ public:
   }
   bool isEmpty() const { return s.empty(); }
   size_t length() const { return s.length(); }
+  void remove(size_t index) {
+    if (index < s.size()) s.erase(index);
+  }
+  bool reserve(size_t capacity) {
+    s.reserve(capacity);
+    return true;
+  }
   const char *c_str() const { return s.c_str(); }
   bool operator==(const char *other) const { return s == (other ? other : ""); }
   bool operator!=(const char *other) const { return !(*this == other); }
