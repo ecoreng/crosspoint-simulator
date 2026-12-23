@@ -9,6 +9,11 @@
 #include <utility>
 #include <vector>
 
+using arduino_event_id_t = int;
+using arduino_event_info_t = int;
+inline constexpr arduino_event_id_t ARDUINO_EVENT_WIFI_STA_START = 0;
+inline constexpr arduino_event_id_t ARDUINO_EVENT_WIFI_AP_START = 1;
+
 // On ESP32, WiFiClient is a TCP client backed by the WiFi stack.
 // In the simulator NetworkClient already provides the same interface.
 using WiFiClient = NetworkClient;
@@ -166,6 +171,9 @@ class WiFiClass {
   }
 
 public:
+  template <typename Callback>
+  void onEvent(Callback &&, arduino_event_id_t) {}
+
   wl_status_t begin(const char *ssid = nullptr, const char *pass = nullptr) {
     (void)pass;
     currentMode = WIFI_STA;
@@ -203,10 +211,11 @@ public:
     (void)eraseap;
     currentStatus = WL_DISCONNECTED;
   }
-  void mode(int mode) {
-    currentMode = static_cast<wifi_mode_t>(mode);
+  bool mode(wifi_mode_t mode) {
+    currentMode = mode;
     if (mode == WIFI_OFF)
       currentStatus = WL_DISCONNECTED;
+    return true;
   }
   bool softAP(const char *ssid, const char *pass = NULL, int channel = 1,
               int hidden = 0, int max_connection = 4) {

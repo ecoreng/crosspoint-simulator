@@ -54,6 +54,7 @@ public:
 
   // Start button GPIO and setup SPI for screen and SD card
   void begin();
+  void prepareForDeepSleep() {}
 
   // Clears the per-frame press/release edge latches. Must be called exactly
   // once per frame (before the firmware's loop()), NOT on every update().
@@ -74,20 +75,33 @@ public:
   bool isCapacitivePagePressed(uint8_t buttonIndex) const;
   bool hasTouch() const;
   bool hasHomeKey() const;
+  bool hasToggleSwitch() const;
+  bool isToggleSwitchOn() const;
   bool wasHomeKeyPressed() const;
   bool wasHomeKeyTapped() const;
   bool wasHomeKeyLongPressed() const;
   bool wasTouchTap(float &nx, float &ny) const;
   bool wasTouchDown(float &nx, float &ny) const;
   bool wasTouchReleased() const;
+  bool wasTouchReleasedAt(float &nx, float &ny) const;
   bool isTouchTapCandidate(float &nx, float &ny, unsigned long &heldMs) const;
   bool isTouchHeldAt(float &nx, float &ny) const;
   bool wasTouchLongPress(float &nx, float &ny) const;
   void suppressTouchContact();
+  void discardBufferedTouch() {}
+  uint32_t touchFrameTime() const { return millis(); }
   unsigned long lastTouchHeldMs() const;
   bool wasSwipe(float &nxStart, float &nyStart, float &nxEnd,
                 float &nyEnd) const;
+  bool wasPinch(float &scale) const { (void)scale; return false; }
   bool wasTouchActivity() const;
+  // Serial CMD:TAP hook. Host serial has no input; use the input script's TAP.
+  bool injectTap(float nx, float ny, unsigned long holdMs) {
+    (void)nx;
+    (void)ny;
+    (void)holdMs;
+    return false;
+  }
   void setSharedConfirmPowerShortPressEmitsPower(bool enabled);
   bool consumeSimulatorSleepRequest();
 
@@ -96,10 +110,17 @@ public:
 
   // Verify power button was held long enough after wakeup.
   // The host wake path is synthetic, so verification always succeeds.
-  bool verifyPowerButtonWakeup();
+  bool verifyPowerButtonWakeup(unsigned long minimumHoldMs = 0);
+  // Simulator has no touch interrupt line, so an idle wait never ends on one.
+  bool consumeTouchEdge() { return false; }
+  bool isPowerButtonPhysicallyPressed() const { return true; }
 
   // Check if USB is connected
   bool isUsbConnected() const;
+  bool coldBootImpliesPowerButton() const {
+    return isXteinkDevice() || BoardConfig::isPaperMono() ||
+           BoardConfig::isSticky() || BoardConfig::isMetalioEInk4();
+  }
 
   // Returns true once per edge (plug or unplug) since the last update()
   bool wasUsbStateChanged() const;

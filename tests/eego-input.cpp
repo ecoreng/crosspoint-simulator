@@ -23,6 +23,7 @@ std::atomic<bool> quitRequested{false};
 namespace SimulatorLifecycle {
 WakeReason consumeWakeReason() { return WakeReason::None; }
 [[noreturn]] void rebootAsPowerWake() { std::abort(); }
+void setExitCode(int) {}
 } // namespace SimulatorLifecycle
 
 static int presses[7] = {};
@@ -80,6 +81,7 @@ int main() {
   assert(BoardConfig::ACTIVE.input.up == 5 &&
          BoardConfig::ACTIVE.input.down == 7);
   assert(gpio.hasTouch() && gpio.hasHomeKey());
+  assert(!gpio.hasToggleSwitch() && !gpio.isToggleSwitchOn());
   assert(!gpio.isXteinkDevice() && !gpio.hasEdgeSideButtons());
   assert(BoardConfig::hasI2cFrontlight() && !BoardConfig::hasPwmFrontlight());
   auto &light = HalFrontlight::getInstance();
