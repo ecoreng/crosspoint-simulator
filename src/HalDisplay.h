@@ -3,6 +3,12 @@
 #include <BoardConfig.h>
 #include <EInkDisplay.h>
 
+// Boards with 16-level UI or UI scaling are not simulated.
+#define CROSSPOINT_GRAY_UI 0
+#define CROSSPOINT_UI_SCALE 0
+#define CROSSPOINT_HIRES_UI_ICONS 0
+#define CROSSPOINT_GRAY16_TUNING 0
+
 class HalDisplay {
 public:
   using Controller = BoardConfig::DisplayController;
@@ -55,6 +61,8 @@ public:
   // Initialize the display hardware and driver
   void begin();
   void begin(bool seamless);
+
+  static constexpr float UI_SCALE = 1.0f;
 
   // Display dimensions
   static constexpr uint16_t DISPLAY_WIDTH = EInkDisplay::DISPLAY_WIDTH;
@@ -120,6 +128,7 @@ public:
   void copyGrayscaleLsbBuffers(const uint8_t *lsbBuffer);
   void copyGrayscaleMsbBuffers(const uint8_t *msbBuffer);
   void cleanupGrayscaleBuffers(const uint8_t *bwBuffer);
+  void setGlassFrame(const uint8_t *) {}
 
   void displayGrayBuffer(bool turnOffScreen = false);
 
